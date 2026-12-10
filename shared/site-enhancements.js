@@ -1,5 +1,6 @@
 (() => {
-  const config=window.SITE_CONFIG||{previewMode:true};
+  const config=window.SITE_CONFIG||{};
+  const enabled=kind=>kind==='contact'?config.contactEnabled===true:config.newsletterEnabled===true;
   document.querySelectorAll('[data-placeholder]').forEach(link=>{
     link.title=`Preview link: ${link.dataset.placeholder} will be added before launch`;
     link.addEventListener('click',event=>{
@@ -15,8 +16,9 @@
     const select=document.querySelector('select[name="subject"]');if(select)select.value='Book-club enquiry';
   }
   const forms=[...document.querySelectorAll('[data-site-form]')];
-  if(!config.previewMode&&config.turnstileSiteKey){
-    window.onWebsiteBotCheckReady=()=>forms.forEach(form=>{
+  const liveForms=forms.filter(form=>enabled(form.dataset.siteForm));
+  if(liveForms.length&&config.turnstileSiteKey){
+    window.onWebsiteBotCheckReady=()=>liveForms.forEach(form=>{
       const node=form.querySelector('.bot-check');if(!node)return;
       form.botWidget=window.turnstile.render(node,{sitekey:config.turnstileSiteKey,action:form.dataset.siteForm,theme:'auto',callback:token=>form.dataset.botToken=token,'expired-callback':()=>delete form.dataset.botToken});
     });
@@ -31,7 +33,7 @@
       const kind=form.dataset.siteForm;
       const name=form.elements.name?.value.trim(),email=form.elements.email.value.trim(),message=form.elements.message?.value.trim();
       if(kind==='contact'&&(!name||message.length<10)){status.textContent='Please enter your name and a message of at least 10 characters.';return;}
-      if(config.previewMode){status.textContent=kind==='contact'?'Preview only: the form is complete, but no message has been sent.':'Preview only: the form is complete, but no subscription has been created.';return;}
+      if(!enabled(kind)){status.textContent='This form is temporarily unavailable. Please use the email link to get in touch.';return;}
       if(!config.turnstileSiteKey){status.textContent='This form is not connected yet. Please try again later.';return;}
       if(!form.dataset.botToken){status.textContent='Please complete the verification before submitting.';return;}
       button.disabled=true;form.setAttribute('aria-busy','true');status.textContent='Submitting…';

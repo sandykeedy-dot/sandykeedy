@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {renderSelected} from './render-selected.mjs';
-const config=JSON.parse(fs.readFileSync('content/site.json','utf8'));
-if(!config.previewMode&&(config.amazonPlaceholder||config.instagramPlaceholder||!config.turnstileSiteKey))throw Error('Before enabling live forms, confirm destination links and the public Turnstile site key.');
-renderSelected();
+import {publicFormConfig} from '../lib/form-config.js';
+const config=publicFormConfig(JSON.parse(fs.readFileSync('content/site.json','utf8')),process.env);
+if(!config.previewMode&&(config.amazonPlaceholder||config.instagramPlaceholder))throw Error('Before enabling indexing, confirm destination links.');
+renderSelected(config);
 await import('./render-review-materials.mjs');
 fs.writeFileSync('shared/site-config.js',`window.SITE_CONFIG=${JSON.stringify(config)};\n`);
 const dist='dist';fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist);
