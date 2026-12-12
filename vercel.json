@@ -6,6 +6,12 @@
   "functions": { "api/forms.js": { "maxDuration": 30 } },
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.sandrakeedy.com" }],
+      "destination": "https://sandrakeedy.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "www.sandrakeedy.com" }],
       "destination": "https://sandrakeedy.com/:path*",
