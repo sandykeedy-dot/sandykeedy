@@ -4,6 +4,14 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": { "api/forms.js": { "maxDuration": 30 } },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.sandrakeedy.com" }],
+      "destination": "https://sandrakeedy.com/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },
